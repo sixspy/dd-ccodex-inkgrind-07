@@ -1,0 +1,13 @@
+services:
+  inkgrind:
+    build: .
+    ports:
+      - "13717:13511"
+    volumes:
+      - inkgrind_data:/data
+    environment:
+      INKGRIND_DB: /data/inkgrind.sqlite3
+      INKGRIND_STATIC: /app/frontend
+
+volumes:
+  inkgrind_data:

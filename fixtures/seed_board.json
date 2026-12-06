@@ -1,0 +1,91 @@
+{
+  "users": [
+    {
+      "username": "mixer01",
+      "password": "mixer01",
+      "display_name": "研磨员一号",
+      "role": "operator"
+    }
+  ],
+  "kettles": [
+    {
+      "kettle_no": 1,
+      "label": "分散釜甲",
+      "aligned": true,
+      "solvent_valve_ok": true,
+      "wash_complete": true,
+      "last_wash_hue": "琥珀金"
+    },
+    {
+      "kettle_no": 2,
+      "label": "分散釜乙",
+      "aligned": true,
+      "wash_complete": true
+    },
+    {
+      "kettle_no": 3,
+      "label": "试磨釜丙",
+      "aligned": false,
+      "wash_complete": false,
+      "last_wash_hue": "紫罗兰"
+    }
+  ],
+  "lots": [
+    {
+      "lot_code": "IG-2401-A",
+      "hue_name": "琥珀金",
+      "board_column": "研磨中",
+      "kettle_no": 1,
+      "trial_batch": false,
+      "fineness_pass": false,
+      "fineness_hegman": 5.5,
+      "viscosity_pass": false,
+      "grind_timer_started": true,
+      "notes": "首缸细磨"
+    },
+    {
+      "lot_code": "IG-2401-B",
+      "hue_name": "紫罗兰",
+      "board_column": "待色样比对",
+      "kettle_no": 2,
+      "fineness_pass": true,
+      "fineness_hegman": 7.5,
+      "viscosity_pass": true,
+      "swatch_compared": false,
+      "swatch": {
+        "target_l": 38.0,
+        "target_a": 32.0,
+        "target_b": -28.0,
+        "measured_l": 39.2,
+        "measured_a": 30.0,
+        "measured_b": -26.5,
+        "delta_e": 2.4
+      }
+    },
+    {
+      "lot_code": "IG-TRIAL-03",
+      "hue_name": "试磨青",
+      "board_column": "已锁定配方",
+      "trial_batch": true,
+      "formula_locked": true,
+      "fineness_pass": true,
+      "viscosity_pass": true,
+      "release_stamped": true,
+      "hue_l": 52.0,
+      "hue_a": -18.0,
+      "hue_b": -8.0
+    },
+    {
+      "lot_code": "IG-2400-Z",
+      "hue_name": "墨黑",
+      "board_column": "可调度",
+      "sale_color_code": "BK-900",
+      "schedulable": true,
+      "fineness_pass": true,
+      "viscosity_pass": true,
+      "release_stamped": true,
+      "formula_locked": true,
+      "priority": 10
+    }
+  ]
+}
