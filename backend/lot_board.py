@@ -48,6 +48,12 @@ def lot_card(conn, lot_id: int) -> dict[str, Any]:
         "SELECT * FROM feed_registrations WHERE lot_id=? ORDER BY id DESC LIMIT 5",
         (lot_id,),
     )
+    # 乙口径：影子占位单独投影，绝不并入 recent_feeds 正式投料条。
+    shadow_feeds = fetch_all(
+        conn,
+        "SELECT * FROM feed_shadow_placeholders WHERE lot_id=? ORDER BY id DESC LIMIT 5",
+        (lot_id,),
+    )
     visc = fetch_all(
         conn,
         "SELECT * FROM viscosity_readings WHERE lot_id=? ORDER BY id DESC LIMIT 3",
@@ -75,6 +81,7 @@ def lot_card(conn, lot_id: int) -> dict[str, Any]:
         "swatch": sw,
         "dispatch": disp,
         "recent_feeds": feeds,
+        "recent_shadow_feeds": shadow_feeds,
         "recent_viscosity": visc,
         "created_at": lot["created_at"],
         "updated_at": lot["updated_at"],

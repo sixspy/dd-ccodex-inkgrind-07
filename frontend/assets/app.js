@@ -93,14 +93,25 @@ const LotDrawer = {
         <button class="btn" :disabled="busy" style="margin-left:6px" @click="$emit('refresh')">刷新</button>
       </div>
       <div class="drawer-section" v-if="lot.recent_feeds && lot.recent_feeds.length">
-        <h3>最近投料</h3>
+        <h3>最近投料 · 正式</h3>
         <table class="table-mini">
           <tr v-for="f in lot.recent_feeds" :key="f.id">
-            <td>{{ f.channel }} 路</td>
+            <td><span class="tag ok">正式</span> {{ f.channel }} 路</td>
             <td>{{ f.wet_weight_g }}g</td>
             <td>{{ f.solvent_reduction_g }}g 溶剂</td>
           </tr>
         </table>
+      </div>
+      <div class="drawer-section" v-if="lot.recent_shadow_feeds && lot.recent_shadow_feeds.length">
+        <h3>影子占位 · 非正式投料</h3>
+        <table class="table-mini">
+          <tr v-for="f in lot.recent_shadow_feeds" :key="'shadow-' + f.id" style="opacity:0.72">
+            <td><span class="tag warn">影子</span> {{ f.channel }} 路</td>
+            <td>{{ f.wet_weight_g }}g</td>
+            <td>{{ f.status }}</td>
+          </tr>
+        </table>
+        <p class="lot-meta">影子占位仅留痕，不得当作正式投料或调度排产依据。</p>
       </div>
     </aside>
     <aside class="drawer" v-else>

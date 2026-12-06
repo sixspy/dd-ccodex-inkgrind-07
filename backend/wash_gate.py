@@ -72,6 +72,19 @@ def complete_wash(
         "UPDATE kettle_units SET wash_complete=? WHERE kettle_no=?",
         (1 if body.passed else 0, body.kettle_no),
     )
+    if body.passed:
+        # 清洗合格 = 本釜投料回合彻底结束：关闭双路抢登记认领，
+        # 释放占用批次与 A/B 通道，下一色相/下一回合可重新登记一行正式投料。
+        db.conn.execute(
+            "UPDATE kettle_feed_claims SET status='closed', closed_at=? "
+            "WHERE kettle_no=? AND status='active'",
+            (now, body.kettle_no),
+        )
+        db.conn.execute(
+            "UPDATE kettle_units SET occupied_lot_id=NULL, channel_a_open=1, channel_b_open=1 "
+            "WHERE kettle_no=?",
+            (body.kettle_no,),
+        )
     db.conn.commit()
     return {"kettle_no": body.kettle_no, "wash_complete": body.passed}
 

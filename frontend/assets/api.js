@@ -79,6 +79,9 @@
     kettles() {
       return request("/api/kettles");
     },
+    kettle(kettleNo) {
+      return request("/api/kettles/" + encodeURIComponent(kettleNo));
+    },
     feed(kettleNo, payload) {
       return request("/api/kettles/" + kettleNo + "/feed", {
         method: "POST",

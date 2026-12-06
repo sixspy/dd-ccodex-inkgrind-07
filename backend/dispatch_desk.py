@@ -19,6 +19,24 @@ def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def dedupe_queue_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """调度队列严格按批次一票一项：任何来源的重复 lot_id 都只保留第一条。
+
+    队列基数由 ``dispatch_slots.lot_id UNIQUE`` 与 ``ink_lots`` 决定，
+    投料表（含双行/影子占位）只提供 ``official_feed_count`` 观测投影，
+    绝不参与队列行数的 JOIN 放大。
+    """
+    seen: set[int] = set()
+    unique: list[dict[str, Any]] = []
+    for item in items:
+        lot_id = item.get("lot_id")
+        if lot_id in seen:
+            continue
+        seen.add(lot_id)
+        unique.append(item)
+    return unique
+
+
 @router.get("/queue")
 def dispatch_queue(
     user: dict[str, Any] = Depends(require_user),
@@ -27,7 +45,8 @@ def dispatch_queue(
     rows = fetch_all(
         db.conn,
         """
-        SELECT l.*, d.schedulable, d.marked_retail, d.priority, d.window_start, d.window_end
+        SELECT l.*, d.schedulable, d.marked_retail, d.priority, d.window_start, d.window_end,
+               (SELECT COUNT(*) FROM feed_registrations f WHERE f.lot_id = l.id) AS official_feed_count
         FROM ink_lots l
         JOIN dispatch_slots d ON d.lot_id = l.id
         WHERE l.board_column='可调度' OR d.schedulable=1
@@ -47,9 +66,10 @@ def dispatch_queue(
                 "marked_retail": bool(row["marked_retail"]),
                 "sale_color_code": row["sale_color_code"],
                 "trial_batch": bool(row["trial_batch"]),
+                "official_feed_count": int(row.get("official_feed_count") or 0),
             }
         )
-    return {"queue": items}
+    return {"queue": dedupe_queue_items(items)}
 
 
 class RetailMarkBody(BaseModel):

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Generator, Iterable
 
 _CONN_LOCK = threading.Lock()
-_SCHEMA_VERSION = 4
+_SCHEMA_VERSION = 5
 
 DEFAULT_DB = os.environ.get(
     "INKGRIND_DB",
@@ -108,6 +108,38 @@ DDL_STATEMENTS: tuple[str, ...] = (
     );
     """,
     """
+    CREATE TABLE IF NOT EXISTS kettle_feed_claims (
+        kettle_no INTEGER PRIMARY KEY,
+        lot_id INTEGER NOT NULL,
+        winner_feed_id INTEGER,
+        contest_token TEXT NOT NULL,
+        route_winner TEXT,
+        status TEXT NOT NULL DEFAULT 'active',
+        created_at TEXT NOT NULL,
+        won_at TEXT NOT NULL,
+        closed_at TEXT,
+        FOREIGN KEY (lot_id) REFERENCES ink_lots(id),
+        FOREIGN KEY (winner_feed_id) REFERENCES feed_registrations(id)
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS feed_shadow_placeholders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kettle_no INTEGER NOT NULL,
+        lot_id INTEGER NOT NULL,
+        channel TEXT NOT NULL,
+        route TEXT,
+        wet_weight_g REAL NOT NULL,
+        solvent_reduction_g REAL NOT NULL,
+        same_pen_aligned INTEGER NOT NULL DEFAULT 0,
+        contest_token TEXT,
+        status TEXT NOT NULL DEFAULT 'shadow',
+        promoted_feed_id INTEGER,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (lot_id) REFERENCES ink_lots(id)
+    );
+    """,
+    """
     CREATE TABLE IF NOT EXISTS swatch_board (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         lot_id INTEGER NOT NULL UNIQUE,
@@ -194,6 +226,15 @@ DDL_STATEMENTS: tuple[str, ...] = (
     """
     CREATE INDEX IF NOT EXISTS idx_feed_kettle ON feed_registrations(kettle_no);
     """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_shadow_feed_kettle ON feed_shadow_placeholders(kettle_no);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_shadow_feed_lot ON feed_shadow_placeholders(lot_id);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_claim_status ON kettle_feed_claims(status);
+    """,
 )
 
 
@@ -203,6 +244,7 @@ def connect(db_path: str | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
 

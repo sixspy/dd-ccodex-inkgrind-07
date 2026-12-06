@@ -1,7 +1,12 @@
 """题面空桩：研磨配色台裁切口。"""
 
 from .batch_archive_hue_lock import assert_hue_editable_when_open
-from .dual_feed_race import assert_single_channel_feed
+from .dual_feed_race import (
+    DualFeedContestError,
+    DualFeedRaceError,
+    assert_kettle_feed_claim_open,
+    assert_single_channel_feed,
+)
 from .dual_grind_kettle_claim import assert_kettle_not_double_claimed
 from .feed_solvent_same_pen import assert_wet_and_solvent_same_pen
 from .fineness_block_release import assert_fineness_before_release
@@ -58,6 +63,9 @@ __all__ = [
     "assert_no_eye_substitute_when_offline",
     "assert_valve_before_grind_timer",
     "assert_single_channel_feed",
+    "assert_kettle_feed_claim_open",
+    "DualFeedContestError",
+    "DualFeedRaceError",
     "assert_trial_not_marked_retail",
     "assert_dual_stamp_on_release",
     "assert_correction_mode_chosen",

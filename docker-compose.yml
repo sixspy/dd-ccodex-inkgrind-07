@@ -8,6 +8,12 @@ services:
     environment:
       INKGRIND_DB: /data/inkgrind.sqlite3
       INKGRIND_STATIC: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:13511/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
 
 volumes:
   inkgrind_data:
